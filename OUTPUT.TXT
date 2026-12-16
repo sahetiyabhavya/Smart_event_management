@@ -1,0 +1,990 @@
+
+mysql> CREATE DATABASE smart_event_management;
+Query OK, 1 row affected (0.01 sec)
+
+mysql>
+mysql> USE smart_event_management;
+Database changed
+mysql>
+mysql> CREATE TABLE Venues (
+    ->     venue_id INT PRIMARY KEY,
+    ->     venue_name VARCHAR(100),
+    ->     location VARCHAR(100),
+    ->     capacity INT
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql>
+mysql> CREATE TABLE Organizers (
+    ->     organizer_id INT PRIMARY KEY,
+    ->     organizer_name VARCHAR(100),
+    ->     contact_email VARCHAR(100),
+    ->     phone_number VARCHAR(15)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql>
+mysql> CREATE TABLE Attendees (
+    ->     attendee_id INT PRIMARY KEY,
+    ->     name VARCHAR(100),
+    ->     email VARCHAR(100),
+    ->     phone_number VARCHAR(15)
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql>
+mysql>
+mysql> CREATE TABLE Events (
+    ->     event_id INT PRIMARY KEY,
+    ->     event_name VARCHAR(100),
+    ->     event_date DATE,
+    ->     venue_id INT,
+    ->     organizer_id INT,
+    ->     ticket_price DECIMAL(10,2),
+    ->     total_seats INT,
+    ->     available_seats INT,
+    ->
+    ->     FOREIGN KEY (venue_id) REFERENCES Venues(venue_id),
+    ->     FOREIGN KEY (organizer_id) REFERENCES Organizers(organizer_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql>
+mysql> CREATE TABLE Tickets (
+    ->     ticket_id INT PRIMARY KEY,
+    ->     event_id INT,
+    ->     attendee_id INT,
+    ->     booking_date DATE,
+    ->     status VARCHAR(20),
+    ->
+    ->     FOREIGN KEY (event_id) REFERENCES Events(event_id),
+    ->     FOREIGN KEY (attendee_id) REFERENCES Attendees(attendee_id),
+    ->
+    ->     UNIQUE (event_id, attendee_id)
+    -> );
+Query OK, 0 rows affected (0.04 sec)
+
+mysql>
+mysql> CREATE TABLE Payments (
+    ->     payment_id INT PRIMARY KEY,
+    ->     ticket_id INT,
+    ->     amount_paid DECIMAL(10,2),
+    ->     payment_status VARCHAR(20),
+    ->     payment_date DATETIME,
+    ->
+    ->     FOREIGN KEY (ticket_id) REFERENCES Tickets(ticket_id)
+    -> );
+Query OK, 0 rows affected (0.03 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> INSERT INTO Venues VALUES
+    -> (1, 'City Hall', 'Jamnagar', 500),
+    -> (2, 'Royal Garden', 'Rajkot', 800),
+    -> (3, 'Green Palace', 'Ahmedabad', 1000),
+    -> (4, 'Community Ground', 'Jamnagar', 300);
+Query OK, 4 rows affected (0.00 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql>
+mysql> INSERT INTO Organizers VALUES
+    -> (1, 'Amit Shah', 'amit@gmail.com', '9876500001'),
+    -> (2, 'Neha Patel', 'neha@gmail.com', '9876500002'),
+    -> (3, 'Rahul Mehta', NULL, '9876500003'),
+    -> (4, 'Priya Desai', 'priya@gmail.com', '9876500004');
+Query OK, 4 rows affected (0.00 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql>
+mysql> INSERT INTO Attendees VALUES
+    -> (1, 'Ravi Kumar', 'ravi@gmail.com', '9000000001'),
+    -> (2, 'Meena Patel', 'meena@gmail.com', '9000000002'),
+    -> (3, 'Karan Shah', 'karan@gmail.com', '9000000003'),
+    -> (4, 'Pooja Joshi', NULL, '9000000004'),
+    -> (5, 'Arjun Mehta', 'arjun@gmail.com', '9000000005'),
+    -> (6, 'Nisha Dave', 'nisha@gmail.com', '9000000006'),
+    -> (7, 'Jay Patel', 'jay@gmail.com', '9000000007');
+Query OK, 7 rows affected (0.00 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql>
+mysql> INSERT INTO Events VALUES
+    -> (1, 'Music Night', '2026-12-20', 1, 1, 500, 500, 80),
+    -> (2, 'Food Festival', '2026-12-22', 2, 2, 300, 800, 400),
+    -> (3, 'Tech Conference', '2026-12-25', 3, 3, 1000, 1000, 150),
+    -> (4, 'Dance Show', '2026-12-28', 4, 4, 250, 300, 250),
+    -> (5, 'Business Meet', '2027-01-10', 1, 1, 700, 500, 500),
+    -> (6, 'Art Exhibition', '2026-12-30', 2, 2, 200, 800, 800);
+Query OK, 6 rows affected (0.00 sec)
+Records: 6  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> INSERT INTO Tickets VALUES
+    -> (1, 1, 1, '2026-12-12', 'Confirmed'),
+    -> (2, 1, 2, '2026-12-13', 'Confirmed'),
+    -> (3, 2, 1, '2026-12-14', 'Confirmed'),
+    -> (4, 2, 3, '2026-12-15', 'Confirmed'),
+    -> (5, 3, 4, '2026-12-10', 'Confirmed'),
+    -> (6, 3, 5, '2026-12-16', 'Pending'),
+    -> (7, 4, 6, '2026-12-11', 'Confirmed');
+Query OK, 7 rows affected (0.00 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql>
+mysql>
+mysql> INSERT INTO Payments VALUES
+    -> (1, 1, 500, 'Success', '2026-12-12 10:30:00'),
+    -> (2, 2, 500, 'Success', '2026-12-13 11:00:00'),
+    -> (3, 3, 300, 'Success', '2026-12-14 12:15:00'),
+    -> (4, 4, 300, 'Pending', '2026-12-15 13:00:00'),
+    -> (5, 5, 1000, 'Success', '2026-12-10 09:45:00'),
+    -> (6, 6, 1000, 'Pending', '2026-12-16 14:00:00'),
+    -> (7, 7, 250, 'Failed', '2026-12-11 15:30:00');
+Query OK, 7 rows affected (0.00 sec)
+Records: 7  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql>
+mysql>
+mysql> INSERT INTO Venues VALUES
+    -> (5, 'Open Ground', 'Surat', 600);
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> INSERT INTO Organizers VALUES
+    -> (5, 'Kishan Shah', 'kishan@gmail.com', '9876500005');
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> INSERT INTO Attendees VALUES
+    -> (8, 'Riya Shah', 'riya@gmail.com', '9000000008');
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> INSERT INTO Events VALUES
+    -> (7, 'Sports Day', '2027-01-15', 5, 5, 400, 600, 600);
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> INSERT INTO Tickets VALUES
+    -> (8, 7, 8, '2026-12-16', 'Confirmed');
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> INSERT INTO Payments VALUES
+    -> (8, 8, 400, 'Pending', NOW());
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql>
+mysql> UPDATE Venues
+    -> SET capacity = 700
+    -> WHERE venue_id = 5;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> UPDATE Organizers
+    -> SET phone_number = '9999900005'
+    -> WHERE organizer_id = 5;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> UPDATE Attendees
+    -> SET phone_number = '9111111111'
+    -> WHERE attendee_id = 8;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> UPDATE Events
+    -> SET ticket_price = 450
+    -> WHERE event_id = 7;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> UPDATE Tickets
+    -> SET status = 'Cancelled'
+    -> WHERE ticket_id = 8;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql> UPDATE Payments
+    -> SET payment_status = 'Success'
+    -> WHERE payment_id = 8;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT * FROM Venues
+    -> WHERE location = 'Jamnagar';
++----------+------------------+----------+----------+
+| venue_id | venue_name       | location | capacity |
++----------+------------------+----------+----------+
+|        1 | City Hall        | Jamnagar |      500 |
+|        4 | Community Ground | Jamnagar |      300 |
++----------+------------------+----------+----------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Organizers
+    -> WHERE organizer_name LIKE '%Amit%';
++--------------+----------------+----------------+--------------+
+| organizer_id | organizer_name | contact_email  | phone_number |
++--------------+----------------+----------------+--------------+
+|            1 | Amit Shah      | amit@gmail.com | 9876500001   |
++--------------+----------------+----------------+--------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Attendees
+    -> WHERE name LIKE '%Ravi%';
++-------------+------------+----------------+--------------+
+| attendee_id | name       | email          | phone_number |
++-------------+------------+----------------+--------------+
+|           1 | Ravi Kumar | ravi@gmail.com | 9000000001   |
++-------------+------------+----------------+--------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Events
+    -> WHERE event_name LIKE '%Music%';
++----------+-------------+------------+----------+--------------+--------------+-------------+-----------------+
+| event_id | event_name  | event_date | venue_id | organizer_id | ticket_price | total_seats | available_seats |
++----------+-------------+------------+----------+--------------+--------------+-------------+-----------------+
+|        1 | Music Night | 2026-12-20 |        1 |            1 |       500.00 |         500 |              80 |
++----------+-------------+------------+----------+--------------+--------------+-------------+-----------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Tickets
+    -> WHERE event_id = 1;
++-----------+----------+-------------+--------------+-----------+
+| ticket_id | event_id | attendee_id | booking_date | status    |
++-----------+----------+-------------+--------------+-----------+
+|         1 |        1 |           1 | 2026-12-12   | Confirmed |
+|         2 |        1 |           2 | 2026-12-13   | Confirmed |
++-----------+----------+-------------+--------------+-----------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT * FROM Payments
+    -> WHERE payment_status = 'Pending';
++------------+-----------+-------------+----------------+---------------------+
+| payment_id | ticket_id | amount_paid | payment_status | payment_date        |
++------------+-----------+-------------+----------------+---------------------+
+|          4 |         4 |      300.00 | Pending        | 2026-12-15 13:00:00 |
+|          6 |         6 |     1000.00 | Pending        | 2026-12-16 14:00:00 |
++------------+-----------+-------------+----------------+---------------------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> DELETE FROM Payments WHERE payment_id = 8;
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> DELETE FROM Tickets WHERE ticket_id = 8;
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> DELETE FROM Events WHERE event_id = 7;
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> DELETE FROM Attendees WHERE attendee_id = 8;
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> DELETE FROM Organizers WHERE organizer_id = 5;
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql> DELETE FROM Venues WHERE venue_id = 5;
+Query OK, 1 row affected (0.00 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT e.*
+    -> FROM Events e
+    -> JOIN Venues v
+    -> ON e.venue_id = v.venue_id
+    -> WHERE v.location = 'Jamnagar'
+    -> AND e.event_date >= CURDATE();
++----------+---------------+------------+----------+--------------+--------------+-------------+-----------------+
+| event_id | event_name    | event_date | venue_id | organizer_id | ticket_price | total_seats | available_seats |
++----------+---------------+------------+----------+--------------+--------------+-------------+-----------------+
+|        1 | Music Night   | 2026-12-20 |        1 |            1 |       500.00 |         500 |              80 |
+|        5 | Business Meet | 2027-01-10 |        1 |            1 |       700.00 |         500 |             500 |
+|        4 | Dance Show    | 2026-12-28 |        4 |            4 |       250.00 |         300 |             250 |
++----------+---------------+------------+----------+--------------+--------------+-------------+-----------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT e.event_name,
+    -> SUM(p.amount_paid) AS total_revenue
+    -> FROM Events e
+    -> JOIN Tickets t
+    -> ON e.event_id = t.event_id
+    -> JOIN Payments p
+    -> ON t.ticket_id = p.ticket_id
+    -> WHERE p.payment_status = 'Success'
+    -> GROUP BY e.event_id, e.event_name
+    -> ORDER BY total_revenue DESC
+    -> LIMIT 5;
++-----------------+---------------+
+| event_name      | total_revenue |
++-----------------+---------------+
+| Music Night     |       1000.00 |
+| Tech Conference |       1000.00 |
+| Food Festival   |        300.00 |
++-----------------+---------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT DISTINCT a.*
+    -> FROM Attendees a
+    -> JOIN Tickets t
+    -> ON a.attendee_id = t.attendee_id
+    -> WHERE t.booking_date >= CURDATE() - INTERVAL 7 DAY;
++-------------+-------------+-----------------+--------------+
+| attendee_id | name        | email           | phone_number |
++-------------+-------------+-----------------+--------------+
+|           1 | Ravi Kumar  | ravi@gmail.com  | 9000000001   |
+|           2 | Meena Patel | meena@gmail.com | 9000000002   |
+|           3 | Karan Shah  | karan@gmail.com | 9000000003   |
+|           4 | Pooja Joshi | NULL            | 9000000004   |
+|           5 | Arjun Mehta | arjun@gmail.com | 9000000005   |
+|           6 | Nisha Dave  | nisha@gmail.com | 9000000006   |
++-------------+-------------+-----------------+--------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT *
+    -> FROM Events
+    -> WHERE MONTH(event_date) = 12
+    -> AND available_seats > total_seats * 0.50;
++----------+----------------+------------+----------+--------------+--------------+-------------+-----------------+
+| event_id | event_name     | event_date | venue_id | organizer_id | ticket_price | total_seats | available_seats |
++----------+----------------+------------+----------+--------------+--------------+-------------+-----------------+
+|        4 | Dance Show     | 2026-12-28 |        4 |            4 |       250.00 |         300 |             250 |
+|        6 | Art Exhibition | 2026-12-30 |        2 |            2 |       200.00 |         800 |             800 |
++----------+----------------+------------+----------+--------------+--------------+-------------+-----------------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT DISTINCT a.*
+    -> FROM Attendees a
+    -> LEFT JOIN Tickets t
+    -> ON a.attendee_id = t.attendee_id
+    -> LEFT JOIN Payments p
+    -> ON t.ticket_id = p.ticket_id
+    -> WHERE t.ticket_id IS NOT NULL
+    -> OR p.payment_status = 'Pending';
++-------------+-------------+-----------------+--------------+
+| attendee_id | name        | email           | phone_number |
++-------------+-------------+-----------------+--------------+
+|           1 | Ravi Kumar  | ravi@gmail.com  | 9000000001   |
+|           2 | Meena Patel | meena@gmail.com | 9000000002   |
+|           3 | Karan Shah  | karan@gmail.com | 9000000003   |
+|           4 | Pooja Joshi | NULL            | 9000000004   |
+|           5 | Arjun Mehta | arjun@gmail.com | 9000000005   |
+|           6 | Nisha Dave  | nisha@gmail.com | 9000000006   |
++-------------+-------------+-----------------+--------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT *
+    -> FROM Events
+    -> WHERE NOT (available_seats = 0);
++----------+-----------------+------------+----------+--------------+--------------+-------------+-----------------+
+| event_id | event_name      | event_date | venue_id | organizer_id | ticket_price | total_seats | available_seats |
++----------+-----------------+------------+----------+--------------+--------------+-------------+-----------------+
+|        1 | Music Night     | 2026-12-20 |        1 |            1 |       500.00 |         500 |              80 |
+|        2 | Food Festival   | 2026-12-22 |        2 |            2 |       300.00 |         800 |             400 |
+|        3 | Tech Conference | 2026-12-25 |        3 |            3 |      1000.00 |        1000 |             150 |
+|        4 | Dance Show      | 2026-12-28 |        4 |            4 |       250.00 |         300 |             250 |
+|        5 | Business Meet   | 2027-01-10 |        1 |            1 |       700.00 |         500 |             500 |
+|        6 | Art Exhibition  | 2026-12-30 |        2 |            2 |       200.00 |         800 |             800 |
++----------+-----------------+------------+----------+--------------+--------------+-------------+-----------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT *
+    -> FROM Events
+    -> ORDER BY event_date ASC;
++----------+-----------------+------------+----------+--------------+--------------+-------------+-----------------+
+| event_id | event_name      | event_date | venue_id | organizer_id | ticket_price | total_seats | available_seats |
++----------+-----------------+------------+----------+--------------+--------------+-------------+-----------------+
+|        1 | Music Night     | 2026-12-20 |        1 |            1 |       500.00 |         500 |              80 |
+|        2 | Food Festival   | 2026-12-22 |        2 |            2 |       300.00 |         800 |             400 |
+|        3 | Tech Conference | 2026-12-25 |        3 |            3 |      1000.00 |        1000 |             150 |
+|        4 | Dance Show      | 2026-12-28 |        4 |            4 |       250.00 |         300 |             250 |
+|        6 | Art Exhibition  | 2026-12-30 |        2 |            2 |       200.00 |         800 |             800 |
+|        5 | Business Meet   | 2027-01-10 |        1 |            1 |       700.00 |         500 |             500 |
++----------+-----------------+------------+----------+--------------+--------------+-------------+-----------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT e.event_name,
+    -> COUNT(t.attendee_id) AS total_attendees
+    -> FROM Events e
+    -> LEFT JOIN Tickets t
+    -> ON e.event_id = t.event_id
+    -> GROUP BY e.event_id, e.event_name;
++-----------------+-----------------+
+| event_name      | total_attendees |
++-----------------+-----------------+
+| Music Night     |               2 |
+| Food Festival   |               2 |
+| Tech Conference |               2 |
+| Dance Show      |               1 |
+| Business Meet   |               0 |
+| Art Exhibition  |               0 |
++-----------------+-----------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT e.event_name,
+    -> COALESCE(SUM(
+    -> CASE
+    -> WHEN p.payment_status = 'Success'
+    -> THEN p.amount_paid
+    -> ELSE 0
+    -> END), 0) AS total_revenue
+    -> FROM Events e
+    -> LEFT JOIN Tickets t
+    -> ON e.event_id = t.event_id
+    -> LEFT JOIN Payments p
+    -> ON t.ticket_id = p.ticket_id
+    -> GROUP BY e.event_id, e.event_name;
++-----------------+---------------+
+| event_name      | total_revenue |
++-----------------+---------------+
+| Music Night     |       1000.00 |
+| Food Festival   |        300.00 |
+| Tech Conference |       1000.00 |
+| Dance Show      |          0.00 |
+| Business Meet   |          0.00 |
+| Art Exhibition  |          0.00 |
++-----------------+---------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT event_id,
+    -> COUNT(*) AS total_bookings
+    -> FROM Tickets
+    -> GROUP BY event_id
+    -> HAVING COUNT(*) > 1;
++----------+----------------+
+| event_id | total_bookings |
++----------+----------------+
+|        1 |              2 |
+|        2 |              2 |
+|        3 |              2 |
++----------+----------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT SUM(amount_paid) AS total_revenue
+    -> FROM Payments
+    -> WHERE payment_status = 'Success';
++---------------+
+| total_revenue |
++---------------+
+|       2300.00 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT e.event_name,
+    -> COUNT(t.attendee_id) AS total_attendees
+    -> FROM Events e
+    -> JOIN Tickets t
+    -> ON e.event_id = t.event_id
+    -> GROUP BY e.event_id, e.event_name
+    -> ORDER BY total_attendees DESC
+    -> LIMIT 1;
++-------------+-----------------+
+| event_name  | total_attendees |
++-------------+-----------------+
+| Music Night |               2 |
++-------------+-----------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT AVG(ticket_price) AS average_ticket_price
+    -> FROM Events;
++----------------------+
+| average_ticket_price |
++----------------------+
+|           491.666667 |
++----------------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql> SELECT
+    -> MAX(ticket_price) AS highest_price,
+    -> MIN(ticket_price) AS lowest_price,
+    -> COUNT(*) AS total_events
+    -> FROM Events;
++---------------+--------------+--------------+
+| highest_price | lowest_price | total_events |
++---------------+--------------+--------------+
+|       1000.00 |       200.00 |            6 |
++---------------+--------------+--------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> t.ticket_id,
+    -> e.event_name,
+    -> a.name AS attendee_name,
+    -> p.payment_status
+    -> FROM Tickets t
+    -> JOIN Events e
+    -> ON t.event_id = e.event_id
+    -> JOIN Attendees a
+    -> ON t.attendee_id = a.attendee_id
+    -> LEFT JOIN Payments p
+    -> ON t.ticket_id = p.ticket_id;
++-----------+-----------------+---------------+----------------+
+| ticket_id | event_name      | attendee_name | payment_status |
++-----------+-----------------+---------------+----------------+
+|         1 | Music Night     | Ravi Kumar    | Success        |
+|         2 | Music Night     | Meena Patel   | Success        |
+|         3 | Food Festival   | Ravi Kumar    | Success        |
+|         4 | Food Festival   | Karan Shah    | Pending        |
+|         5 | Tech Conference | Pooja Joshi   | Success        |
+|         6 | Tech Conference | Arjun Mehta   | Pending        |
+|         7 | Dance Show      | Nisha Dave    | Failed         |
++-----------+-----------------+---------------+----------------+
+7 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> e.event_name,
+    -> e.event_date,
+    -> v.venue_name,
+    -> v.location
+    -> FROM Events e
+    -> INNER JOIN Venues v
+    -> ON e.venue_id = v.venue_id;
++-----------------+------------+------------------+-----------+
+| event_name      | event_date | venue_name       | location  |
++-----------------+------------+------------------+-----------+
+| Music Night     | 2026-12-20 | City Hall        | Jamnagar  |
+| Business Meet   | 2027-01-10 | City Hall        | Jamnagar  |
+| Food Festival   | 2026-12-22 | Royal Garden     | Rajkot    |
+| Art Exhibition  | 2026-12-30 | Royal Garden     | Rajkot    |
+| Tech Conference | 2026-12-25 | Green Palace     | Ahmedabad |
+| Dance Show      | 2026-12-28 | Community Ground | Jamnagar  |
++-----------------+------------+------------------+-----------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> a.name,
+    -> e.event_name,
+    -> p.payment_status
+    -> FROM Attendees a
+    -> JOIN Tickets t
+    -> ON a.attendee_id = t.attendee_id
+    -> JOIN Events e
+    -> ON t.event_id = e.event_id
+    -> LEFT JOIN Payments p
+    -> ON t.ticket_id = p.ticket_id
+    -> WHERE p.payment_status IS NULL
+    -> OR p.payment_status <> 'Success';
++-------------+-----------------+----------------+
+| name        | event_name      | payment_status |
++-------------+-----------------+----------------+
+| Karan Shah  | Food Festival   | Pending        |
+| Arjun Mehta | Tech Conference | Pending        |
+| Nisha Dave  | Dance Show      | Failed         |
++-------------+-----------------+----------------+
+3 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> e.event_name,
+    -> t.ticket_id
+    -> FROM Tickets t
+    -> RIGHT JOIN Events e
+    -> ON t.event_id = e.event_id
+    -> WHERE t.ticket_id IS NULL;
++----------------+-----------+
+| event_name     | ticket_id |
++----------------+-----------+
+| Business Meet  |      NULL |
+| Art Exhibition |      NULL |
++----------------+-----------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> a.attendee_id,
+    -> a.name,
+    -> t.ticket_id,
+    -> t.event_id
+    -> FROM Attendees a
+    -> LEFT JOIN Tickets t
+    -> ON a.attendee_id = t.attendee_id
+    ->
+    -> UNION
+    ->
+    -> SELECT
+    -> a.attendee_id,
+    -> a.name,
+    -> t.ticket_id,
+    -> t.event_id
+    -> FROM Attendees a
+    -> RIGHT JOIN Tickets t
+    -> ON a.attendee_id = t.attendee_id;
++-------------+-------------+-----------+----------+
+| attendee_id | name        | ticket_id | event_id |
++-------------+-------------+-----------+----------+
+|           1 | Ravi Kumar  |         1 |        1 |
+|           1 | Ravi Kumar  |         3 |        2 |
+|           2 | Meena Patel |         2 |        1 |
+|           3 | Karan Shah  |         4 |        2 |
+|           4 | Pooja Joshi |         5 |        3 |
+|           5 | Arjun Mehta |         6 |        3 |
+|           6 | Nisha Dave  |         7 |        4 |
+|           7 | Jay Patel   |      NULL |     NULL |
++-------------+-------------+-----------+----------+
+8 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT
+    -> e.event_id,
+    -> e.event_name
+    -> FROM Events e
+    -> JOIN Tickets t
+    -> ON e.event_id = t.event_id
+    -> JOIN Payments p
+    -> ON t.ticket_id = p.ticket_id
+    -> WHERE p.payment_status = 'Success'
+    -> GROUP BY e.event_id, e.event_name
+    -> HAVING SUM(p.amount_paid) > (
+    ->     SELECT AVG(event_revenue)
+    ->     FROM (
+    ->         SELECT SUM(p2.amount_paid) AS event_revenue
+    ->         FROM Tickets t2
+    ->         JOIN Payments p2
+    ->         ON t2.ticket_id = p2.ticket_id
+    ->         WHERE p2.payment_status = 'Success'
+    ->         GROUP BY t2.event_id
+    ->     ) AS revenue_table
+    -> );
++----------+-----------------+
+| event_id | event_name      |
++----------+-----------------+
+|        1 | Music Night     |
+|        3 | Tech Conference |
++----------+-----------------+
+2 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> a.attendee_id,
+    -> a.name
+    -> FROM Attendees a
+    -> JOIN Tickets t
+    -> ON a.attendee_id = t.attendee_id
+    -> GROUP BY a.attendee_id, a.name
+    -> HAVING COUNT(DISTINCT t.event_id) > 1;
++-------------+------------+
+| attendee_id | name       |
++-------------+------------+
+|           1 | Ravi Kumar |
++-------------+------------+
+1 row in set (0.00 sec)
+
+mysql>
+mysql>
+mysql>
+mysql> SELECT
+    -> o.organizer_id,
+    -> o.organizer_name,
+    -> COUNT(e.event_id) AS total_events
+    -> FROM Organizers o
+    -> JOIN Events e
+    -> ON o.organizer_id = e.organizer_id
+    -> GROUP BY o.organizer_id, o.organizer_name
+    -> HAVING COUNT(e.event_id) > 3;
+Empty set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> event_name,
+    -> MONTH(event_date) AS event_month
+    -> FROM Events;
++-----------------+-------------+
+| event_name      | event_month |
++-----------------+-------------+
+| Music Night     |          12 |
+| Food Festival   |          12 |
+| Tech Conference |          12 |
+| Dance Show      |          12 |
+| Business Meet   |           1 |
+| Art Exhibition  |          12 |
++-----------------+-------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> event_name,
+    -> DATEDIFF(event_date, CURDATE()) AS days_remaining
+    -> FROM Events
+    -> WHERE event_date >= CURDATE();
++-----------------+----------------+
+| event_name      | days_remaining |
++-----------------+----------------+
+| Music Night     |              4 |
+| Food Festival   |              6 |
+| Tech Conference |              9 |
+| Dance Show      |             12 |
+| Business Meet   |             25 |
+| Art Exhibition  |             14 |
++-----------------+----------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> payment_id,
+    -> DATE_FORMAT(payment_date, '%Y-%m-%d %H:%i:%s')
+    -> AS formatted_payment_date
+    -> FROM Payments;
++------------+------------------------+
+| payment_id | formatted_payment_date |
++------------+------------------------+
+|          1 | 2026-12-12 10:30:00    |
+|          2 | 2026-12-13 11:00:00    |
+|          3 | 2026-12-14 12:15:00    |
+|          4 | 2026-12-15 13:00:00    |
+|          5 | 2026-12-10 09:45:00    |
+|          6 | 2026-12-16 14:00:00    |
+|          7 | 2026-12-11 15:30:00    |
++------------+------------------------+
+7 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT UPPER(organizer_name)
+    -> AS organizer_name
+    -> FROM Organizers;
++----------------+
+| organizer_name |
++----------------+
+| AMIT SHAH      |
+| NEHA PATEL     |
+| RAHUL MEHTA    |
+| PRIYA DESAI    |
++----------------+
+4 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT TRIM(name)
+    -> AS attendee_name
+    -> FROM Attendees;
++---------------+
+| attendee_name |
++---------------+
+| Ravi Kumar    |
+| Meena Patel   |
+| Karan Shah    |
+| Pooja Joshi   |
+| Arjun Mehta   |
+| Nisha Dave    |
+| Jay Patel     |
++---------------+
+7 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT
+    -> name,
+    -> COALESCE(email, 'Not Provided') AS email
+    -> FROM Attendees;
++-------------+-----------------+
+| name        | email           |
++-------------+-----------------+
+| Ravi Kumar  | ravi@gmail.com  |
+| Meena Patel | meena@gmail.com |
+| Karan Shah  | karan@gmail.com |
+| Pooja Joshi | Not Provided    |
+| Arjun Mehta | arjun@gmail.com |
+| Nisha Dave  | nisha@gmail.com |
+| Jay Patel   | jay@gmail.com   |
++-------------+-----------------+
+7 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> event_name,
+    -> total_revenue,
+    -> RANK() OVER (
+    -> ORDER BY total_revenue DESC
+    -> ) AS event_rank
+    -> FROM (
+    ->     SELECT
+    ->     e.event_id,
+    ->     e.event_name,
+    ->     COALESCE(SUM(
+    ->         CASE
+    ->         WHEN p.payment_status = 'Success'
+    ->         THEN p.amount_paid
+    ->         ELSE 0
+    ->         END
+    ->     ), 0) AS total_revenue
+    ->     FROM Events e
+    ->     LEFT JOIN Tickets t
+    ->     ON e.event_id = t.event_id
+    ->     LEFT JOIN Payments p
+    ->     ON t.ticket_id = p.ticket_id
+    ->     GROUP BY e.event_id, e.event_name
+    -> ) AS event_revenue;
++-----------------+---------------+------------+
+| event_name      | total_revenue | event_rank |
++-----------------+---------------+------------+
+| Music Night     |       1000.00 |          1 |
+| Tech Conference |       1000.00 |          1 |
+| Food Festival   |        300.00 |          3 |
+| Dance Show      |          0.00 |          4 |
+| Business Meet   |          0.00 |          4 |
+| Art Exhibition  |          0.00 |          4 |
++-----------------+---------------+------------+
+6 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> ticket_id,
+    -> booking_date,
+    -> COUNT(*) OVER (
+    -> ORDER BY booking_date, ticket_id
+    -> ) AS cumulative_ticket_sales
+    -> FROM Tickets;
++-----------+--------------+-------------------------+
+| ticket_id | booking_date | cumulative_ticket_sales |
++-----------+--------------+-------------------------+
+|         5 | 2026-12-10   |                       1 |
+|         7 | 2026-12-11   |                       2 |
+|         1 | 2026-12-12   |                       3 |
+|         2 | 2026-12-13   |                       4 |
+|         3 | 2026-12-14   |                       5 |
+|         4 | 2026-12-15   |                       6 |
+|         6 | 2026-12-16   |                       7 |
++-----------+--------------+-------------------------+
+7 rows in set (0.00 sec)
+
+mysql>
+mysql>
+mysql> SELECT
+    -> event_id,
+    -> ticket_id,
+    -> attendee_id,
+    -> COUNT(*) OVER (
+    -> PARTITION BY event_id
+    -> ORDER BY ticket_id
+    -> ) AS running_attendee_total
+    -> FROM Tickets;
++----------+-----------+-------------+------------------------+
+| event_id | ticket_id | attendee_id | running_attendee_total |
++----------+-----------+-------------+------------------------+
+|        1 |         1 |           1 |                      1 |
+|        1 |         2 |           2 |                      2 |
+|        2 |         3 |           1 |                      1 |
+|        2 |         4 |           3 |                      2 |
+|        3 |         5 |           4 |                      1 |
+|        3 |         6 |           5 |                      2 |
+|        4 |         7 |           6 |                      1 |
++----------+-----------+-------------+------------------------+
+7 rows in set (0.00 sec)
+
+mysql>
+mysql> SELECT
+    -> event_name,
+    -> total_seats,
+    -> available_seats,
+    -> CASE
+    ->     WHEN available_seats < total_seats * 0.20
+    ->     THEN 'High Demand'
+    ->
+    ->     WHEN available_seats BETWEEN total_seats * 0.20
+    ->     AND total_seats * 0.50
+    ->     THEN 'Moderate Demand'
+    ->
+    ->     ELSE 'Low Demand'
+    -> END AS demand_status
+    -> FROM Events;
++-----------------+-------------+-----------------+-----------------+
+| event_name      | total_seats | available_seats | demand_status   |
++-----------------+-------------+-----------------+-----------------+
+| Music Night     |         500 |              80 | High Demand     |
+| Food Festival   |         800 |             400 | Moderate Demand |
+| Tech Conference |        1000 |             150 | High Demand     |
+| Dance Show      |         300 |             250 | Low Demand      |
+| Business Meet   |         500 |             500 | Low Demand      |
+| Art Exhibition  |         800 |             800 | Low Demand      |
++-----------------+-------------+-----------------+-----------------+
+6 rows in set (0.00 sec)
+
+
+mysql> SELECT
+    -> payment_id,
+    -> payment_status,
+    -> CASE
+    ->     WHEN payment_status = 'Success'
+    ->     THEN 'Successful'
+    ->
+    ->     WHEN payment_status = 'Failed'
+    ->     THEN 'Failed'
+    ->
+    ->     ELSE 'Pending'
+    -> END AS payment_result
+    -> FROM Payments;
++------------+----------------+----------------+
+| payment_id | payment_status | payment_result |
++------------+----------------+----------------+
+|          1 | Success        | Successful     |
+|          2 | Success        | Successful     |
+|          3 | Success        | Successful     |
+|          4 | Pending        | Pending        |
+|          5 | Success        | Successful     |
+|          6 | Pending        | Pending        |
+|          7 | Failed         | Failed         |
++------------+----------------+----------------+
+7 rows in set (0.00 sec)
